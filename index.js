@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import cors from "cors";
 import bodyParser from "body-parser";
 
-
+import medicosRouter from "./rutas/medicos.rutas.js";
+import productosRouter from "./rutas/productos.rutas.js";
 
 
 
@@ -138,6 +139,7 @@ const DATOS = await leerDatosGlobales("./data/datos.json");
 const app = express();
 const PORT = 3000;
 
+
 // middlewares basicos
 app.use(cors({
 	origin: '*',
@@ -151,26 +153,8 @@ app.get("/", (req, res) => {
 	res.send("Hola mundo. Altos middlewares")
 });
 
-app.get("/medicos", (req, res) => {
-	res.json(DATOS.medicos)
-});
-
-app.delete("/medicos/id", (req, res) => {
-	const id = req.params.id;
-	DATOS.medicos.delete(medico => medico.id == id)
-	res.send(`Recurso con id ${id} eliminado`)
-});
-
-
-app.get("/medicos/:id", (req, res, next) => {
-	const id = req.params.id;
-	const recurso = DATOS.medicos.find((medico) => medico.id == id)
-	if (recurso != null) {
-		res.json(recurso)
-	} else {
-		next();
-	}
-});
+app.use("/medicos", medicosRouter);
+app.use("/productos", productosRouter);
 
 
 // Middleware para manejar errores 
