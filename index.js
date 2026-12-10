@@ -154,18 +154,23 @@ app.get("/medicos", (req, res) => {
 	res.json(DATOS.medicos)
 });
 
-app.get("/medicos/2", (req, res) => {
-	const id = 2;
-	res.json(DATOS.medicos.find(
-		(medico) => medico.id == id)
-	)
-});
-
-
-app.delete("/medicos/2", (req, res) => {
-	const id = 2;
+app.delete("/medicos/id", (req, res) => {
+	const id = req.params.id;
+	DATOS.medicos.delete(medico => medico.id == id)
 	res.send(`Recurso con id ${id} eliminado`)
 });
+
+
+app.get("/medicos/:id", (req, res, next) => {
+	const id = req.params.id;
+	const recurso = DATOS.medicos.find((medico) => medico.id == id)
+	if (recurso != null) {
+		res.json(recurso)
+	} else {
+		next();
+	}
+});
+
 
 // Middleware para manejar errores 
 app.use((req, res, next) => {
