@@ -1,4 +1,15 @@
+import express from "express";
 import { readFile } from "node:fs/promises";
+
+
+
+
+
+
+// ----------------------------------------------------//
+// -------------------primer version----------------------//
+// ----------------------------------------------------//
+
 
 async function leerDatosGlobales(ruta) {
 	const contenido = await readFile(ruta, "utf8");
@@ -21,7 +32,6 @@ function obtenerId(recurso) {
 		id: partes[1] ? Number(partes[1]) : null,
 	};
 }
-
 async function main() {
 	const argumentos = process.argv.slice(2);
 	const metodo = argumentos[0]?.toUpperCase();
@@ -34,9 +44,8 @@ async function main() {
 	if (!recursoArgumento) {
 		throw new Error("Debe indicar un recurso.");
 	}
-	const datos = await leerDatosGlobales("./data/datos.json");
 	const recurso = obtenerId(recursoArgumento);
-	const recursoDatos = datos[recurso.nombre] || await fetchearDatosGlobales(`https://fakestoreapi.com/${recursoArgumento}`); //trucazo, trabajo una api de lo que verdaderamente me interesa  y si me mandan "products", ahi si consumo la api berreta de fakestoreapi 
+	const recursoDatos = DATOS[recurso.nombre] || await fetchearDatosGlobales(`https://fakestoreapi.com/${recursoArgumento}`); //trucazo, trabajo una api de lo que verdaderamente me interesa  y si me mandan "products", ahi si consumo la api berreta de fakestoreapi 
 
 	if (!recursoDatos) {
 		throw new Error(`Recurso desconocido: ${recurso.nombre}`);
@@ -102,8 +111,49 @@ async function main() {
 	}
 }
 
-main().catch(error => {
-	console.error(error);
-	console.error("\nCausa:", error.cause);
-	process.exit(1);
+// main().catch(error => {
+// 	console.error(error);
+// 	console.error("\nCausa:", error.cause);
+// 	process.exit(1);
+// });
+
+
+
+
+
+// ----------------------------------------------------//
+// -------------------------Datos----------------------//
+// ----------------------------------------------------//
+
+
+const DATOS = await leerDatosGlobales("./data/datos.json");
+
+
+// ----------------------------------------------------//
+// -------------------------api----------------------//
+// ----------------------------------------------------//
+
+
+const app = express();
+const PORT = 3000;
+
+
+app.get("/", (req, res) => {
+	res.send("Hola mundo")
 });
+
+app.get("/medicos", (req, res) => {
+	res.json(DATOS.medicos)
+});
+
+
+// ----------------------------------------------------//
+// -------------------------ENDPOINTS----------------------//
+// ----------------------------------------------------//
+
+app.listen(PORT, () => {
+	console.log(`Servidor corriendo en http://localhost:${PORT}`)
+})
+
+
+
