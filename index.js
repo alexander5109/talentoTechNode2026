@@ -1,6 +1,7 @@
 import express from "express";
 import { readFile } from "node:fs/promises";
 import cors from "cors";
+import bodyParser from "body-parser";
 
 
 
@@ -137,15 +138,15 @@ const DATOS = await leerDatosGlobales("./data/datos.json");
 const app = express();
 const PORT = 3000;
 
+// middlewares basicos
 app.use(cors({
 	origin: '*',
 	methods: ['GET', 'POST', 'PUT', 'DELETE'],
 	allowedHeaders: ['Content-Type', 'Authorization']
 }));
+app.use(bodyParser.json());
 
-
-app.use(cors());
-
+// endpoints GET
 app.get("/", (req, res) => {
 	res.send("Hola mundo. Altos middlewares")
 });
