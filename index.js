@@ -1,6 +1,6 @@
 import express from "express";
 import { readFile } from "node:fs/promises";
-
+import cors from "cors";
 
 
 
@@ -137,16 +137,14 @@ const DATOS = await leerDatosGlobales("./data/datos.json");
 const app = express();
 const PORT = 3000;
 
-function configurar_cors(req, res, next) {
-	res.header('Access-Control-Allow-Origin', 'https://example.com');
-	res.header('Access-Control-Allow-Methods', 'GET, POST, PUT,DELETE');
-	res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
-	res.header('Access-Control-Allow-Credentials', 'true');
-	console.log(`Datos recibidos: ${req.method} ${req.url}`);
-	next();
-}
-app.use(configurar_cors);
+app.use(cors({
+	origin: '*',
+	methods: ['GET', 'POST', 'PUT', 'DELETE'],
+	allowedHeaders: ['Content-Type', 'Authorization']
+}));
 
+
+app.use(cors());
 
 app.get("/", (req, res) => {
 	res.send("Hola mundo. Altos middlewares")
