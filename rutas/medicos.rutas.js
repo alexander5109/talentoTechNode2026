@@ -81,3 +81,5 @@ router.patch("/:id", (req, res, next) => {
 		next();
 	}
 });
+
+export default router;
