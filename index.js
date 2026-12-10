@@ -154,6 +154,26 @@ app.get("/medicos", (req, res) => {
 	res.json(DATOS.medicos)
 });
 
+app.get("/medicos/2", (req, res) => {
+	const id = 2;
+	res.json(DATOS.medicos.find(
+		(medico) => medico.id == id)
+	)
+});
+
+
+app.delete("/medicos/2", (req, res) => {
+	const id = 2;
+	res.send(`Recurso con id ${id} eliminado`)
+});
+
+// Middleware para manejar errores 
+app.use((req, res, next) => {
+	res.status(404).send('Recurso no encontrado o ruta inválida');
+});
+
+
+
 
 // ----------------------------------------------------//
 // -------------------------ENDPOINTS----------------------//
