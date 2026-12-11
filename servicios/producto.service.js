@@ -1,5 +1,63 @@
+
 import { productos } from "../data/productos.js";
-import { Producto } from "../models/producto.model.js";
+import { Producto } from "../modelos/producto.model.js";
+
+const CAMPOS_PERMITIDOS = ["nombre", "precio", "stock", "categoria"];
+
+function validarDatos(datos) {
+	if (typeof datos.nombre !== "string" || !datos.nombre.trim()) {
+		throw new Error("El nombre es obligatorio");
+	}
+
+	if (typeof datos.precio !== "number" || datos.precio <= 0) {
+		throw new Error("El precio debe ser mayor a cero");
+	}
+
+	if (!Number.isInteger(datos.stock) || datos.stock < 0) {
+		throw new Error("El stock debe ser un entero no negativo");
+	}
+
+	if (typeof datos.categoria !== "string" || !datos.categoria.trim()) {
+		throw new Error("La categoría es obligatoria");
+	}
+}
+
+function validarCampos(datos) {
+	const camposRecibidos = Object.keys(datos);
+
+	if (camposRecibidos.length === 0) {
+		throw new Error("No se recibieron datos para modificar");
+	}
+
+	const camposInvalidos = camposRecibidos.filter(
+		campo => !CAMPOS_PERMITIDOS.includes(campo)
+	);
+
+	if (camposInvalidos.length > 0) {
+		throw new Error(`Campos no permitidos: ${camposInvalidos.join(", ")}`);
+	}
+}
+
+function validarNombreUnico(nombre, idExcluir = null) {
+	const existe = productos.some(
+		p => p.id !== idExcluir &&
+			p.nombre.toLowerCase() === nombre.trim().toLowerCase()
+	);
+
+	if (existe) {
+		throw new Error("Ya existe otro producto con ese nombre");
+	}
+}
+
+function obtenerProducto(id) {
+	const producto = productos.find(p => p.id === Number(id));
+
+	if (!producto) {
+		throw new Error("Producto no encontrado");
+	}
+
+	return producto;
+}
 
 export const productoService = {
 
@@ -12,33 +70,17 @@ export const productoService = {
 	},
 
 	crear(datos) {
+		validarCampos(datos);
 
-		// Validaciones
-		if (!datos.nombre?.trim()) {
-			throw new Error("El nombre es obligatorio");
-		}
-
-		if (typeof datos.precio !== "number" || datos.precio <= 0) {
-			throw new Error("El precio debe ser mayor a cero");
-		}
-
-		if (!Number.isInteger(datos.stock) || datos.stock < 0) {
-			throw new Error("El stock debe ser un entero no negativo");
-		}
-
-		const nombreExiste = productos.some(
-			p => p.nombre.toLowerCase() === datos.nombre.trim().toLowerCase()
-		);
-
-		if (nombreExiste) {
-			throw new Error("Ya existe un producto con ese nombre");
-		}
+		validarDatos(datos);
+		validarNombreUnico(datos.nombre);
 
 		const id = Math.max(0, ...productos.map(p => p.id)) + 1;
 
 		const nuevoProducto = new Producto({
 			...datos,
 			nombre: datos.nombre.trim(),
+			categoria: datos.categoria.trim(),
 			id
 		});
 
@@ -47,45 +89,42 @@ export const productoService = {
 		return nuevoProducto;
 	},
 
-	modificar(id, datos) {
+	modificarCompleto(id, datos) {
+		validarCampos(datos);
 
-		const producto = this.obtenerPorId(id);
+		const producto = obtenerProducto(id);
 
-		if (!producto) {
-			throw new Error("Producto no encontrado");
-		}
+		// PUT requiere todos los campos
+		validarDatos(datos);
+		validarNombreUnico(datos.nombre, producto.id);
 
-		// No permitimos modificar el ID
-		const { id: ignored, ...campos } = datos;
+		Object.assign(producto, datos, {
+			id: producto.id,
+			nombre: datos.nombre.trim(),
+			categoria: datos.categoria.trim()
+		});
 
-		const nombre = campos.nombre ?? producto.nombre;
-		const precio = campos.precio ?? producto.precio;
-		const stock = campos.stock ?? producto.stock;
+		return producto;
+	},
 
-		if (typeof nombre !== "string" || !nombre.trim()) {
-			throw new Error("El nombre no puede estar vacío");
-		}
+	modificarParcial(id, datos) {
+		validarCampos(datos);
 
-		if (typeof precio !== "number" || precio <= 0) {
-			throw new Error("El precio debe ser mayor a cero");
-		}
+		const producto = obtenerProducto(id);
 
-		if (!Number.isInteger(stock) || stock < 0) {
-			throw new Error("El stock debe ser un entero no negativo");
-		}
+		// Construimos el estado final para validar las reglas
+		const actualizado = {
+			...producto,
+			...datos
+		};
 
-		const nombreExiste = productos.some(
-			p => p.id !== producto.id &&
-				p.nombre.toLowerCase() === nombre.trim().toLowerCase()
-		);
+		validarDatos(actualizado);
+		validarNombreUnico(actualizado.nombre, producto.id);
 
-		if (nombreExiste) {
-			throw new Error("Ya existe otro producto con ese nombre");
-		}
-
-		Object.assign(producto, campos, {
-			nombre: nombre.trim(),
-			id: producto.id
+		Object.assign(producto, actualizado, {
+			id: producto.id,
+			nombre: actualizado.nombre.trim(),
+			categoria: actualizado.categoria.trim()
 		});
 
 		return producto;

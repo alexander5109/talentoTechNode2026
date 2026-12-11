@@ -1,24 +1,13 @@
 import express from "express";
-import { readFile } from "node:fs/promises";
 import cors from "cors";
 import bodyParser from "body-parser";
-
-import medicosRouter from "./rutas/medicos.rutas.js";
 import productosRouter from "./rutas/productos.rutas.js";
-
 import dotenv from "dotenv";
 
 
 // ----------------------------------------------------//
 // -------------------primer version----------------------//
 // ----------------------------------------------------//
-
-
-async function leerDatosGlobales(ruta) {
-	const contenido = await readFile(ruta, "utf8");
-	return JSON.parse(contenido);
-}
-
 
 async function fetchearDatosGlobales(ruta) {
 	const respuesta = await fetch(ruta);
@@ -31,9 +20,6 @@ async function fetchearDatosGlobales(ruta) {
 // -------------------------Config----------------------//
 dotenv.config();
 const PORT = 3000;
-
-// -------------------------Datos----------------------//
-const DATOS = await leerDatosGlobales("./data/datos.json");
 
 // -------------------------Endpoints----------------------//
 const app = express();
@@ -48,7 +34,6 @@ app.use(bodyParser.json());
 app.get("/", (req, res) => {
 	res.send("Hola mundo. Altos middlewares")
 });
-app.use("/medicos", medicosRouter);
 app.use("/productos", productosRouter);
 // Middleware para manejar errores 
 app.use((req, res, next) => {

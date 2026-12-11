@@ -29,19 +29,6 @@ Estos comandos corresponden a las operaciones solicitadas por la entrega de Tale
 
 Como alternativa al recurso `products`, el proyecto permite trabajar con recursos del sistema de la clínica:
 
-```text
-medicos
-pacientes
-turnos
-resultados
-especialidades
-```
-
-Los datos iniciales se encuentran en:
-
-```text
-data/datos.json
-```
 
 Por ejemplo, para consultar los médicos:
 
