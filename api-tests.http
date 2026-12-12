@@ -22,7 +22,7 @@ Content-Type: application/json
   "password": "{{TEST_PASSWORD}}"
 }
 
-@token = {{login.response.body.$.accessToken}}
+@token = {{login.response.body.accessToken}}
 
 ### Obtener todos los productos
 GET {{baseUrl}}/api/productos

@@ -4,56 +4,36 @@ Proyecto correspondiente al **Proyecto Final Obligatorio del curso de Node.js de
 
 ## Descripción
 
-El proyecto consiste en el desarrollo de una API REST para administrar el catálogo de productos de una tienda online.
+API REST para administrar el catálogo de productos y categorías de una tienda online. Utiliza Firebase Firestore como persistencia remota y Express como framework HTTP.
 
-La API permite consultar, crear, modificar y eliminar productos, utilizando **Firebase Firestore** como sistema de persistencia en la nube.
-
-Además, se contempla una futura capa de autenticación para restringir el acceso a las operaciones protegidas. Actualmente, la implementación de autenticación y el middleware correspondiente aún no forman parte del flujo activo de la API.
-
----
-
-Ejemplo de usuario para pruebas de update y delete:
-user: admin123@negocio.com
-pass: productos123!
-
-
-
-
-
-
-
-
----
+Incluye operaciones públicas de consulta, operaciones protegidas de escritura mediante JWT y carga inicial de datos mediante scripts de seed.
 
 ## Tecnologías utilizadas
 
-- **Node.js:** entorno de ejecución.
-- **Express:** framework para construir la API REST.
-- **Firebase Firestore:** base de datos NoSQL en la nube.
-- **Firebase SDK:** conexión e interacción con Firestore.
-- **Firebase Authentication:** autenticación de usuarios mediante Firebase (próximo sprint; todavía no integrada).
-- **JSON Web Token (JWT):** mecanismo previsto de autenticación mediante tokens Bearer (próximo sprint).
-- **CORS:** configuración de acceso desde aplicaciones externas.
-- **dotenv:** gestión de variables de entorno.
-- **JavaScript ES Modules:** modularización del código.
-- **Postman:** pruebas de endpoints HTTP.
-
----
+- **Node.js** y **ES Modules**.
+- **Express 5** para el servidor HTTP.
+- **CORS** y **body-parser** para solicitudes JSON y acceso cruzado.
+- **Firebase SDK** y **Firestore** para persistencia en la nube.
+- **jsonwebtoken** para login, generación y validación de JWT.
+- **dotenv** para variables de entorno.
+- **REST Client** para pruebas mediante `api-tests.http`.
 
 ## Arquitectura del proyecto
 
-Se implementó una arquitectura modular basada en la separación de responsabilidades.
-
-La estructura general contempla las siguientes capas:
+La estructura sigue separación por rutas, controladores, servicios, repositorios y modelos:
 
 ```text
-src/
-├── config/
+.
+├── index.js
 ├── data/
 │   └── data.js
+├── datos_iniciales/
+│   ├── productos.js
+│   ├── categorias.js
+│   └── seed.js
 ├── modelos/
-│   ├── producto.model.js
-│   └── categoria.model.js
+│   ├── productos.model.js
+│   └── categorias.model.js
 ├── repositorios/
 │   ├── productos.repositorio.js
 │   └── categorias.repositorio.js
@@ -62,14 +42,15 @@ src/
 │   └── categorias.service.js
 ├── controllers/
 │   ├── productos.controller.js
-│   └── categorias.controller.js
-├── routes/
-│   ├── productos.routes.js
-│   ├── categorias.routes.js
-│   └── auth.routes.js
+│   ├── categorias.controller.js
+│   └── auth.controller.js
+├── rutas/
+│   ├── productos.rutas.js
+│   ├── categorias.rutas.js
+│   └── auth.rutas.js
 ├── middlewares/
-│   └── auth.middleware.js
-└── index.js
+│   └── authentication.js
+└── api-tests.http
 ```
 
 ### Responsabilidades de cada capa
@@ -227,17 +208,21 @@ Por este motivo, los métodos de los repositorios y servicios devuelven promesas
 | PATCH | `/api/categorias/:id` | Modificar parcialmente una categoría |
 | DELETE | `/api/categorias/:id` | Eliminar una categoría |
 
-### Autenticación (próximo sprint)
+### Autenticación
 
-| Método | Endpoint previsto | Descripción |
+| Método | Endpoint | Descripción |
 |---|---|---|
-| POST | `/api/auth/login` | Autenticar un usuario y obtener un token Bearer |
+| POST | `/auth/login` | Validar credenciales y generar el token Bearer |
 
-Por el momento este endpoint no está montado en `index.js`. Las rutas futuras protegidas deberán recibir el token mediante el encabezado HTTP:
+Las operaciones de creación, actualización y eliminación de productos y categorías requieren el encabezado:
 
 ```http
 Authorization: Bearer <token>
 ```
+
+Las operaciones GET continúan públicas.
+
+El login valida las credenciales configuradas en `TEST_EMAIL` y `TEST_PASSWORD`, genera un JWT firmado con `JWT_SECRET_KEY` y devuelve el token como `accessToken`. Las solicitudes protegidas reciben ese mismo JWT mediante el encabezado `Authorization: Bearer <token>`.
 
 ---
 
@@ -315,9 +300,23 @@ npm install
 
 ### 3. Configurar variables de entorno
 
-Crear un archivo `.env` en la raíz del proyecto con las variables necesarias para la conexión con Firebase y la configuración de autenticación.
+Crear un archivo `.env` en la raíz del proyecto. No subir este archivo al repositorio.
 
-No subir este archivo al repositorio.
+```dotenv
+FIREBASE_API_KEY=
+FIREBASE_AUTH_DOMAIN=
+FIREBASE_PROJECT_ID=
+FIREBASE_STORAGE_BUCKET=
+FIREBASE_MESSAGING_SENDER_ID=
+FIREBASE_APP_ID=
+JWT_SECRET_KEY=
+TEST_EMAIL=
+TEST_PASSWORD=
+```
+
+- Las variables `FIREBASE_*` conectan la aplicación con Firebase y Firestore.
+- `JWT_SECRET_KEY` se utiliza por el middleware de autenticación.
+- `TEST_EMAIL` y `TEST_PASSWORD` permiten resolver credenciales desde `api-tests.http` sin escribirlas en el archivo versionado.
 
 ### 4. Iniciar el servidor
 
@@ -328,6 +327,27 @@ npm run start
 La API queda disponible en el puerto configurado en la aplicación.
 
 ---
+
+## Requisitos del entregable
+
+| Requerimiento | Estado actual |
+|---|---|
+| Servidor Express con `index.js` | Cumplido |
+| ES Modules y script `npm run start` | Cumplido |
+| Dependencias principales configuradas | Cumplido |
+| CORS y middleware JSON | Cumplido |
+| Ruta 404 para recursos desconocidos | Cumplido: devuelve `404` |
+| Variables de entorno mediante `.env` | Cumplido |
+| Rutas CRUD de productos | Cumplido; además se incorporó PATCH |
+| Rutas CRUD de categorías | Cumplido como extensión |
+| Login y Bearer token | Implementado mediante credenciales configuradas en entorno y JWT firmado localmente |
+| Rutas protegidas con JWT | Implementado para mutaciones de productos y categorías |
+| Capa de controladores | Cumplido |
+| Capa de servicios | Cumplido |
+| Capa de repositorios y modelos | Cumplido |
+| Conexión con Firebase/Firestore | Cumplido |
+| Manejo de errores `400`, `401`, `403`, `404` y `500` | Implementado en validaciones y autenticación; se recomienda mantener respuestas JSON de forma uniforme |
+| Pruebas documentadas en `.http` | Cumplido con REST Client |
 
 ## Objetivos de aprendizaje
 
