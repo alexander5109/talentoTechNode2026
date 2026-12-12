@@ -1,0 +1,47 @@
+import { db } from '../data/data.js';
+
+import {
+	collection,
+	getDocs,
+	getDoc,
+	addDoc,
+	deleteDoc,
+	updateDoc,
+	doc
+} from 'firebase/firestore';
+
+const productsCollection = collection(db, 'productos');
+
+export async function getProductById(id) {
+	const productDoc = await getDoc(doc(productsCollection, id));
+
+	if (productDoc.exists()) {
+		return {
+			id: productDoc.id,
+			...productDoc.data()
+		};
+	}
+
+	return null;
+}
+
+export async function getAllProducts() {
+	const querySnapshot = await getDocs(productsCollection);
+	return querySnapshot.docs.map(document => ({
+		id: document.id,
+		...document.data()
+	}));
+}
+
+export async function saveProduct(product) {
+	const documentRef = await addDoc(productsCollection, product);
+	return documentRef.id;
+}
+
+export async function updateProduct(id, product) {
+	await updateDoc(doc(productsCollection, id), product);
+}
+
+export async function deleteProduct(id) {
+	await deleteDoc(doc(productsCollection, id));
+}

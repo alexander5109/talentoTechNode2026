@@ -1,10 +1,25 @@
+import {
+	getAllProducts,
+	getProductById,
+	saveProduct,
+	updateProduct,
+	deleteProduct
+} from "../repositorio/productos.repositorio.js";
 
-import { productos } from "../data/productos.js";
+import { getCategoryById } from "../repositorio/categorias.repositorio.js";
+
 import { Producto } from "../modelos/producto.model.js";
 
+const CAMPOS_PERMITIDOS = [
+	"nombre",
+	"precio",
+	"stock",
+	"categoriaId"
+];
 
-
-const CAMPOS_PERMITIDOS = ["nombre", "precio", "stock", "categoria"];
+// -------------------------
+// VALIDACIONES
+// -------------------------
 
 function validarDatos(datos) {
 	if (typeof datos.nombre !== "string" || !datos.nombre.trim()) {
@@ -19,7 +34,7 @@ function validarDatos(datos) {
 		throw new Error("El stock debe ser un entero no negativo");
 	}
 
-	if (typeof datos.categoria !== "string" || !datos.categoria.trim()) {
+	if (typeof datos.categoriaId !== "string" || !datos.categoriaId.trim()) {
 		throw new Error("La categoría es obligatoria");
 	}
 }
@@ -40,7 +55,17 @@ function validarCampos(datos) {
 	}
 }
 
-function validarNombreUnico(nombre, idExcluir = null) {
+async function validarCategoria(categoriaId) {
+	const categoria = await getCategoryById(categoriaId);
+
+	if (!categoria) {
+		throw new Error("La categoría seleccionada no existe");
+	}
+}
+
+async function validarNombreUnico(nombre, idExcluir = null) {
+	const productos = await getAllProducts();
+
 	const existe = productos.some(
 		p => p.id !== idExcluir &&
 			p.nombre.toLowerCase() === nombre.trim().toLowerCase()
@@ -51,8 +76,8 @@ function validarNombreUnico(nombre, idExcluir = null) {
 	}
 }
 
-function obtenerProducto(id) {
-	const producto = productos.find(p => p.id === Number(id));
+async function obtenerProducto(id) {
+	const producto = await getProductById(id);
 
 	if (!producto) {
 		throw new Error("Producto no encontrado");
@@ -61,74 +86,97 @@ function obtenerProducto(id) {
 	return producto;
 }
 
+// -------------------------
+// SERVICIO
+// -------------------------
+
 export const productoService = {
 
-	obtenerTodos() {
-		return productos;
+	async obtenerTodos() {
+		return await getAllProducts();
 	},
 
-	obtenerPorId(id) {
-		return productos.find(p => p.id === Number(id));
+	async obtenerPorId(id) {
+		return await getProductById(id);
 	},
 
-	crear(datos) {
+	async crear(datos) {
 		validarCampos(datos);
-
 		validarDatos(datos);
-		validarNombreUnico(datos.nombre);
 
-		const id = Math.max(0, ...productos.map(p => p.id)) + 1;
+		await validarCategoria(datos.categoriaId);
+		await validarNombreUnico(datos.nombre);
 
 		const nuevoProducto = new Producto({
 			...datos,
-			nombre: datos.nombre.trim(),
-			categoria: datos.categoria.trim(),
-			id
+			nombre: datos.nombre.trim()
 		});
 
-		productos.push(nuevoProducto);
+		const id = await saveProduct(nuevoProducto);
 
-		return nuevoProducto;
+		return {
+			id,
+			...nuevoProducto
+		};
 	},
 
-	modificarCompleto(id, datos) {
+	async modificarCompleto(id, datos) {
 		validarCampos(datos);
 
-		const producto = obtenerProducto(id);
+		const producto = await obtenerProducto(id);
 
-		// PUT requiere todos los campos
+		// PUT requiere todos los campos.
 		validarDatos(datos);
-		validarNombreUnico(datos.nombre, producto.id);
 
-		Object.assign(producto, datos, {
-			id: producto.id,
+		await validarCategoria(datos.categoriaId);
+		await validarNombreUnico(datos.nombre, producto.id);
+
+		const actualizado = {
 			nombre: datos.nombre.trim(),
-			categoria: datos.categoria.trim()
-		});
+			precio: datos.precio,
+			stock: datos.stock,
+			categoriaId: datos.categoriaId
+		};
 
-		return producto;
+		await updateProduct(id, actualizado);
+
+		return {
+			id: producto.id,
+			...actualizado
+		};
 	},
 
-	modificarParcial(id, datos) {
+	async modificarParcial(id, datos) {
 		validarCampos(datos);
 
-		const producto = obtenerProducto(id);
+		const producto = await obtenerProducto(id);
 
-		// Construimos el estado final para validar las reglas
+		// Construimos el estado final para validar las reglas.
 		const actualizado = {
 			...producto,
 			...datos
 		};
 
 		validarDatos(actualizado);
-		validarNombreUnico(actualizado.nombre, producto.id);
 
-		Object.assign(producto, actualizado, {
-			id: producto.id,
-			nombre: actualizado.nombre.trim(),
-			categoria: actualizado.categoria.trim()
-		});
+		await validarCategoria(actualizado.categoriaId);
+		await validarNombreUnico(actualizado.nombre, producto.id);
 
-		return producto;
+		const cambios = {
+			...datos,
+			...(datos.nombre !== undefined && {
+				nombre: datos.nombre.trim()
+			})
+		};
+
+		await updateProduct(id, cambios);
+
+		return actualizado;
+	},
+
+	async eliminar(id) {
+		await obtenerProducto(id);
+		await deleteProduct(id);
 	}
+
 };
