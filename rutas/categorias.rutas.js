@@ -1,5 +1,5 @@
 import express from "express";
-import { categoriaController } from "../controladores/categoria.controller.js";
+import { categoriaController } from "../controllers/categoria.controller.js";
 
 const router = express.Router();
 

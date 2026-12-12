@@ -13,13 +13,13 @@ import {
 const categoriesCollection = collection(db, 'categorias');
 
 
-export async function getCategoryById(id) {
-	const categoryDoc = await getDoc(doc(categoriesCollection, id));
+export async function getCategoriaById(id) {
+	const categoriaDoc = await getDoc(doc(categoriesCollection, id));
 
-	if (categoryDoc.exists()) {
+	if (categoriaDoc.exists()) {
 		return {
-			id: categoryDoc.id,
-			...categoryDoc.data()
+			id: categoriaDoc.id,
+			...categoriaDoc.data()
 		};
 	}
 
@@ -37,32 +37,31 @@ export async function getAllCategories() {
 }
 
 
-export async function saveCategory(category) {
+export async function saveCategoria(categoria) {
 	const documentRef = await addDoc(
 		categoriesCollection,
-		category
+		categoria
 	);
 
 	return documentRef.id;
 }
 
 
-export async function updateCategory(id, category) {
+export async function updateCategoria(id, categoria) {
 	await updateDoc(
 		doc(categoriesCollection, id),
-		category
+		categoria
 	);
 }
 
 
-export async function deleteCategory(id) {
+export async function deleteCategoria(id) {
 	await deleteDoc(
 		doc(categoriesCollection, id)
 	);
 }
 
-
-export async function seedCategories(categorias) {
+export async function seedCategorias(categorias) {
 	const resultados = [];
 
 	for (const categoria of categorias) {

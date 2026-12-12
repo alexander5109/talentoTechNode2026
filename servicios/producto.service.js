@@ -6,7 +6,7 @@ import {
 	deleteProduct
 } from "../repositorio/productos.repositorio.js";
 
-import { getCategoryById } from "../repositorio/categorias.repositorio.js";
+import { getCategoriaById } from "../repositorio/categorias.repositorio.js";
 
 import { Producto } from "../modelos/producto.model.js";
 
@@ -56,7 +56,7 @@ function validarCampos(datos) {
 }
 
 async function validarCategoria(categoriaId) {
-	const categoria = await getCategoryById(categoriaId);
+	const categoria = await getCategoriaById(categoriaId);
 
 	if (!categoria) {
 		throw new Error("La categoría seleccionada no existe");

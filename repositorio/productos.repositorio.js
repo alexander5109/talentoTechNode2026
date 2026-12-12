@@ -33,13 +33,13 @@ export async function getAllProducts() {
 	}));
 }
 
-export async function saveProduct(product) {
-	const documentRef = await addDoc(productsCollection, product);
+export async function saveProduct(producto) {
+	const documentRef = await addDoc(productsCollection, producto);
 	return documentRef.id;
 }
 
-export async function updateProduct(id, product) {
-	await updateDoc(doc(productsCollection, id), product);
+export async function updateProduct(id, producto) {
+	await updateDoc(doc(productsCollection, id), producto);
 }
 
 export async function deleteProduct(id) {

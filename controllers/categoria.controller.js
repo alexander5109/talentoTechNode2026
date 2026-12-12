@@ -46,7 +46,7 @@ export const categoriaController = {
 
 			res.json(categoria);
 		} catch (error) {
-			const status = error.message === "Categoria no encontrado" ? 404 : 400;
+			const status = error.message === "Categoría no encontrada" ? 404 : 400;
 
 			res.status(status).json({ error: error.message });
 		}
@@ -61,7 +61,7 @@ export const categoriaController = {
 
 			res.json(categoria);
 		} catch (error) {
-			const status = error.message === "Categoria no encontrado" ? 404 : 400;
+			const status = error.message === "Categoría no encontrada" ? 404 : 400;
 
 			res.status(status).json({ error: error.message });
 		}
@@ -73,7 +73,7 @@ export const categoriaController = {
 
 			res.status(204).send();
 		} catch (error) {
-			const status = error.message === "Categoria no encontrado" ? 404 : 400;
+			const status = error.message === "Categoría no encontrada" ? 404 : 400;
 
 			res.status(status).json({ error: error.message });
 		}
