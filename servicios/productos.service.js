@@ -6,7 +6,7 @@ import {
 	deleteProduct
 } from "../repositorios/productos.repositorio.js";
 
-import { getCategoriaById } from "../repositorios/categorias.repositorio.js";
+import { getCategoriaByCodigo } from "../repositorios/categorias.repositorio.js";
 
 import { Producto } from "../modelos/productos.model.js";
 
@@ -34,8 +34,11 @@ function validarDatos(datos) {
 		throw new Error("El stock debe ser un entero no negativo");
 	}
 
-	if (typeof datos.categoriaCodigo !== "string" || !datos.categoriaCodigo.trim()) {
-		throw new Error("La categoría es obligatoria");
+	if (
+		!Number.isInteger(datos.categoriaCodigo) ||
+		datos.categoriaCodigo < 0
+	) {
+		throw new Error("La categoría debe ser un código entero igual o mayor a cero");
 	}
 }
 
@@ -56,7 +59,7 @@ function validarCampos(datos) {
 }
 
 async function validarCategoria(categoriaCodigo) {
-	const categoria = await getCategoriaById(categoriaCodigo);
+	const categoria = await getCategoriaByCodigo(categoriaCodigo);
 
 	if (!categoria) {
 		throw new Error("La categoría seleccionada no existe");
@@ -104,7 +107,7 @@ export const productosService = {
 		validarCampos(datos);
 		validarDatos(datos);
 
-		await validarCategoria(datos.categoriaId);
+		await validarCategoria(datos.categoriaCodigo);
 		await validarNombreUnico(datos.nombre);
 
 		const nuevoProducto = new Producto({

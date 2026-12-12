@@ -10,5 +10,6 @@ router.post("/", productosController.crear);
 
 router.put("/:id", productosController.modificarCompleto);
 router.patch("/:id", productosController.modificarParcial);
+router.delete("/:id", productosController.eliminar);
 
 export default router;

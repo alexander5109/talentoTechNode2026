@@ -7,6 +7,7 @@ import {
 	deleteCategoria
 } from "../repositorios/categorias.repositorio.js";
 
+import { getAllProducts } from "../repositorios/productos.repositorio.js";
 import { Categoria } from "../modelos/categorias.model.js";
 
 
@@ -14,9 +15,9 @@ function validarDatos(datos) {
 	if (
 		typeof datos.codigo !== "number" ||
 		!Number.isInteger(datos.codigo) ||
-		datos.codigo <= 0
+		datos.codigo < 0
 	) {
-		throw new Error("El código debe ser un número entero positivo");
+		throw new Error("El código debe ser un número entero igual o mayor a cero");
 	}
 
 	if (typeof datos.nombre !== "string" || !datos.nombre.trim()) {
@@ -173,9 +174,16 @@ export const categoriaService = {
 
 
 	async eliminar(id) {
-		await obtenerCategoria(id);
+		const categoria = await obtenerCategoria(id);
+		const productos = await getAllProducts();
+		const tieneProductos = productos.some(
+			producto => producto.categoriaCodigo === categoria.codigo
+		);
+
+		if (tieneProductos) {
+			throw new Error("No se puede eliminar una categoría que tiene productos asociados");
+		}
 
 		await deleteCategoria(id);
 	}
-
 };

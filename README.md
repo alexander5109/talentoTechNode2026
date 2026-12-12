@@ -8,9 +8,7 @@ El proyecto consiste en el desarrollo de una API REST para administrar el catál
 
 La API permite consultar, crear, modificar y eliminar productos, utilizando **Firebase Firestore** como sistema de persistencia en la nube.
 
-Además, incorpora una capa de autenticación para restringir el acceso a las operaciones protegidas y una arquitectura modular que separa las responsabilidades de rutas, controladores, servicios y repositorios.
-
-Como extensión de los requerimientos originales, se incorporó la administración de categorías, permitiendo organizar los productos y establecer relaciones entre ambas entidades.
+Además, se contempla una futura capa de autenticación para restringir el acceso a las operaciones protegidas. Actualmente, la implementación de autenticación y el middleware correspondiente aún no forman parte del flujo activo de la API.
 
 ---
 
@@ -20,8 +18,8 @@ Como extensión de los requerimientos originales, se incorporó la administraci�
 - **Express:** framework para construir la API REST.
 - **Firebase Firestore:** base de datos NoSQL en la nube.
 - **Firebase SDK:** conexión e interacción con Firestore.
-- **Firebase Authentication:** autenticación de usuarios.
-- **JSON Web Token (JWT):** mecanismo de autenticación mediante tokens Bearer.
+- **Firebase Authentication:** autenticación de usuarios mediante Firebase (próximo sprint; todavía no integrada).
+- **JSON Web Token (JWT):** mecanismo previsto de autenticación mediante tokens Bearer (próximo sprint).
 - **CORS:** configuración de acceso desde aplicaciones externas.
 - **dotenv:** gestión de variables de entorno.
 - **JavaScript ES Modules:** modularización del código.
@@ -127,7 +125,7 @@ Ejemplo de documento:
     "nombre": "Hamburguesa Clásica",
     "precio": 6500,
     "stock": 20,
-    "categoriaCodigo": "hamburguesas"
+    "categoriaCodigo": 0
 }
 ```
 
@@ -139,25 +137,22 @@ Ejemplo de respuesta de la API:
     "nombre": "Hamburguesa Clásica",
     "precio": 6500,
     "stock": 20,
-    "categoriaCodigo": "hamburguesas"
+    "categoriaCodigo": 0
 }
 ```
 
 ### 3. Identificadores de categorías
 
-Las categorías utilizan identificadores predefinidos.
+Las categorías utilizan un código numérico entero mayor o igual a cero. El identificador del documento también es administrado por Firestore mediante `addDoc()`.
 
-A diferencia de los productos, sus IDs son establecidos manualmente para mantener referencias estables y predecibles.
-
-Por ejemplo:
+Ejemplo:
 
 ```text
-categorias/
-├── hamburguesas
-├── pizzas
-├── bebidas
-├── acompanamientos
-└── postres
+codigo: 0 -> Hamburguesas
+codigo: 1 -> Pizzas
+codigo: 2 -> Acompañamientos
+codigo: 3 -> Bebidas
+codigo: 4 -> Postres
 ```
 
 Cada documento contiene sus respectivos atributos.
@@ -200,31 +195,32 @@ Por este motivo, los métodos de los repositorios y servicios devuelven promesas
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| GET | `/productos` | Obtener todos los productos |
-| GET | `/productos/:id` | Obtener un producto por ID |
-| POST | `/productos` | Crear un producto |
-| PUT | `/productos/:id` | Reemplazar un producto |
-| PATCH | `/productos/:id` | Modificar parcialmente un producto |
-| DELETE | `/productos/:id` | Eliminar un producto |
+| GET | `/api/productos` | Obtener todos los productos |
+| GET | `/api/productos/:id` | Obtener un producto por ID |
+| POST | `/api/productos` | Crear un producto |
+| PUT | `/api/productos/:id` | Reemplazar un producto |
+| PATCH | `/api/productos/:id` | Modificar parcialmente un producto |
+| DELETE | `/api/productos/:id` | Eliminar un producto |
 
 ### Categorías
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| GET | `/categorias` | Obtener todas las categorías |
-| GET | `/categorias/:id` | Obtener una categoría por ID |
-| POST | `/categorias` | Crear una categoría |
-| PUT | `/categorias/:id` | Reemplazar una categoría |
-| PATCH | `/categorias/:id` | Modificar parcialmente una categoría |
-| DELETE | `/categorias/:id` | Eliminar una categoría |
+| GET | `/api/categorias` | Obtener todas las categorías |
+| GET | `/api/categorias/codigo/:codigo` | Obtener una categoría por código numérico |
+| GET | `/api/categorias/:id` | Obtener una categoría por ID |
+| POST | `/api/categorias` | Crear una categoría |
+| PUT | `/api/categorias/:id` | Reemplazar una categoría |
+| PATCH | `/api/categorias/:id` | Modificar parcialmente una categoría |
+| DELETE | `/api/categorias/:id` | Eliminar una categoría |
 
-### Autenticación
+### Autenticación (próximo sprint)
 
-| Método | Endpoint | Descripción |
+| Método | Endpoint previsto | Descripción |
 |---|---|---|
-| POST | `/auth/login` | Autenticar un usuario y obtener un token Bearer |
+| POST | `/api/auth/login` | Autenticar un usuario y obtener un token Bearer |
 
-Las rutas que requieren autenticación deben recibir el token mediante el encabezado HTTP:
+Por el momento este endpoint no está montado en `index.js`. Las rutas futuras protegidas deberán recibir el token mediante el encabezado HTTP:
 
 ```http
 Authorization: Bearer <token>
@@ -240,7 +236,7 @@ Authorization: Bearer <token>
 - El nombre debe ser único.
 - El precio debe ser un número mayor a cero.
 - El stock debe ser un entero no negativo.
-- La categoría es obligatoria.
+- La categoría es obligatoria y debe ser un entero igual o mayor a cero.
 - La categoría referenciada debe existir.
 - El ID del producto es administrado por Firestore y no puede modificarse desde el cliente.
 
@@ -248,8 +244,9 @@ Authorization: Bearer <token>
 
 - El nombre es obligatorio.
 - El nombre debe ser único.
-- El ID es administrado por el sistema y no puede modificarse desde el cliente.
-- No se debe permitir eliminar una categoría que tenga productos asociados.
+- El código debe ser un entero igual o mayor a cero.
+- El código y el ID no pueden modificarse desde el cliente.
+- No se puede eliminar una categoría que tenga productos asociados.
 
 ---
 
@@ -276,12 +273,16 @@ Las respuestas de error se devuelven en formato JSON, proporcionando informació
 
 Se implementaron funciones para cargar datos iniciales en Firestore a partir de arrays de objetos JavaScript.
 
-Se contemplan dos estrategias:
+- **Productos:** se utiliza `addDoc()` y Firestore genera automáticamente los identificadores.
+- **Categorías:** se utiliza `addDoc()` y se almacenan el código numérico y el nombre.
 
-- **Productos:** se utiliza `addDoc()`, permitiendo que Firestore genere automáticamente los identificadores.
-- **Categorías:** se utilizan identificadores predefinidos mediante `setDoc()`, para mantener referencias estables.
+El script se puede ejecutar con:
 
-Los seeds son herramientas de inicialización y no forman parte de los endpoints públicos de la API.
+```bash
+npm run seed
+```
+
+Estos seeds no forman parte de los endpoints públicos y ejecutar el script varias veces puede duplicar los registros.
 
 ---
 
