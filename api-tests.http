@@ -16,9 +16,10 @@ GET {{baseUrl}}/
 # @name login
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
+
 {
-  "email": {{TEST_EMAIL}},
-  "password": {{TEST_PASSWORD}}
+  "email": "{{TEST_EMAIL}}",
+  "password": "{{TEST_PASSWORD}}"
 }
 
 @token = {{login.response.body.$.accessToken}}

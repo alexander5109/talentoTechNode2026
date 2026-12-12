@@ -1,4 +1,6 @@
 import express from "express";
+import 'dotenv/config';
+import { generateToken } from '../src/utils/token-generator.js.js';
 
 const router = express.Router();
 
@@ -31,17 +33,22 @@ async function login(req, res) {
 			return res.status(401).json({
 				error: "Credenciales inválidas"
 			});
-		} else {
-			res.json({
-				tokenType: "Bearer",
-				accessToken: data.idToken,
-				expiresIn: data.expiresIn,
-				user: {
-					id: data.localId,
-					email: data.email
-				}
-			});
 		}
+
+		const accessToken = generateToken({
+			id: data.localId,
+			email: data.email
+		});
+
+		res.json({
+			tokenType: "Bearer",
+			accessToken,
+			expiresIn: 7200,
+			user: {
+				id: data.localId,
+				email: data.email
+			}
+		});
 
 	} catch (error) {
 		console.error("Error de autenticación:", error);
