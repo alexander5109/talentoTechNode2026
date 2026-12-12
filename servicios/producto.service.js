@@ -2,6 +2,8 @@
 import { productos } from "../data/productos.js";
 import { Producto } from "../modelos/producto.model.js";
 
+
+
 const CAMPOS_PERMITIDOS = ["nombre", "precio", "stock", "categoria"];
 
 function validarDatos(datos) {
