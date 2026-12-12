@@ -1,14 +1,14 @@
 import express from "express";
-import { productoController } from "../controllers/producto.controller.js";
+import { productosController } from "../controllers/productos.controller.js";
 
 const router = express.Router();
 
-router.get("/", productoController.obtenerTodos);
-router.get("/:id", productoController.obtenerPorId);
+router.get("/", productosController.obtenerTodos);
+router.get("/:id", productosController.obtenerPorId);
 
-router.post("/", productoController.crear);
+router.post("/", productosController.crear);
 
-router.put("/:id", productoController.modificarCompleto);
-router.patch("/:id", productoController.modificarParcial);
+router.put("/:id", productosController.modificarCompleto);
+router.patch("/:id", productosController.modificarParcial);
 
 export default router;

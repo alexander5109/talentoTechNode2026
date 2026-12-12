@@ -7,7 +7,9 @@ import {
 	addDoc,
 	deleteDoc,
 	updateDoc,
-	doc
+	doc,
+	query,
+	where
 } from 'firebase/firestore';
 
 const categoriesCollection = collection(db, 'categorias');
@@ -24,6 +26,27 @@ export async function getCategoriaById(id) {
 	}
 
 	return null;
+}
+
+
+export async function getCategoriaByCodigo(codigo) {
+	const consulta = query(
+		categoriesCollection,
+		where('codigo', '==', codigo)
+	);
+
+	const querySnapshot = await getDocs(consulta);
+
+	if (querySnapshot.empty) {
+		return null;
+	}
+
+	const document = querySnapshot.docs[0];
+
+	return {
+		id: document.id,
+		...document.data()
+	};
 }
 
 
@@ -60,6 +83,7 @@ export async function deleteCategoria(id) {
 		doc(categoriesCollection, id)
 	);
 }
+
 
 export async function seedCategorias(categorias) {
 	const resultados = [];

@@ -47,11 +47,11 @@ src/
 │   ├── productos.repositorio.js
 │   └── categorias.repositorio.js
 ├── servicios/
-│   ├── producto.service.js
-│   └── categoria.service.js
+│   ├── productos.service.js
+│   └── categorias.service.js
 ├── controllers/
-│   ├── producto.controller.js
-│   └── categoria.controller.js
+│   ├── productos.controller.js
+│   └── categorias.controller.js
 ├── routes/
 │   ├── productos.routes.js
 │   ├── categorias.routes.js
@@ -127,7 +127,7 @@ Ejemplo de documento:
     "nombre": "Hamburguesa Clásica",
     "precio": 6500,
     "stock": 20,
-    "categoriaId": "hamburguesas"
+    "categoriaCodigo": "hamburguesas"
 }
 ```
 
@@ -139,7 +139,7 @@ Ejemplo de respuesta de la API:
     "nombre": "Hamburguesa Clásica",
     "precio": 6500,
     "stock": 20,
-    "categoriaId": "hamburguesas"
+    "categoriaCodigo": "hamburguesas"
 }
 ```
 
@@ -162,13 +162,13 @@ categorias/
 
 Cada documento contiene sus respectivos atributos.
 
-Esta decisión permite que los productos referencien categorías mediante `categoriaId`, sin depender del nombre visible de la categoría.
+Esta decisión permite que los productos referencien categorías mediante `categoriaCodigo`, sin depender del nombre visible de la categoría.
 
 También permite modificar el nombre de una categoría sin tener que actualizar todos los productos asociados.
 
 ### 4. Relaciones entre productos y categorías
 
-Los productos almacenan una referencia a su categoría mediante el campo `categoriaId`.
+Los productos almacenan una referencia a su categoría mediante el campo `categoriaCodigo`.
 
 No se duplica la información de la categoría dentro del producto.
 
@@ -341,7 +341,7 @@ El proyecto permite aplicar los siguientes conceptos:
 La implementación amplía los requerimientos originales mediante la incorporación de:
 
 - Administración de categorías.
-- Relación entre productos y categorías mediante `categoriaId`.
+- Relación entre productos y categorías mediante `categoriaCodigo`.
 - Operaciones PUT y PATCH para actualización de recursos.
 - Separación de la persistencia en una capa específica de repositorios.
 - Carga inicial de datos mediante funciones de seed.

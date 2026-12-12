@@ -1,6 +1,6 @@
-import { categoriaService } from "../servicios/categoria.service.js";
+import { categoriaService } from "../servicios/categorias.service.js";
 
-export const categoriaController = {
+export const categoriasController = {
 
 	async obtenerTodos(req, res) {
 		try {
@@ -17,7 +17,25 @@ export const categoriaController = {
 
 			if (!categoria) {
 				return res.status(404).json({
-					error: "Categoria no encontrado"
+					error: "Categoría no encontrada"
+				});
+			}
+
+			res.json(categoria);
+		} catch (error) {
+			res.status(500).json({ error: error.message });
+		}
+	},
+
+	async obtenerPorCodigo(req, res) {
+		try {
+			const categoria = await categoriaService.obtenerPorCodigo(
+				Number(req.params.codigo)
+			);
+
+			if (!categoria) {
+				return res.status(404).json({
+					error: "Categoría no encontrada"
 				});
 			}
 

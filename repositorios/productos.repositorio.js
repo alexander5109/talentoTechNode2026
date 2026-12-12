@@ -50,16 +50,15 @@ export async function seedProducts(productos) {
 	const resultados = [];
 
 	for (const producto of productos) {
-		const { id, ...datosProducto } = producto;
-
+		console.log("Adding:\n" + JSON.stringify(producto, null, 2));
 		const documentRef = await addDoc(
 			productsCollection,
-			datosProducto
+			producto
 		);
 
 		resultados.push({
 			id: documentRef.id,
-			...datosProducto
+			...producto
 		});
 	}
 

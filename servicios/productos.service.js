@@ -4,17 +4,17 @@ import {
 	saveProduct,
 	updateProduct,
 	deleteProduct
-} from "../repositorio/productos.repositorio.js";
+} from "../repositorios/productos.repositorio.js";
 
-import { getCategoriaById } from "../repositorio/categorias.repositorio.js";
+import { getCategoriaById } from "../repositorios/categorias.repositorio.js";
 
-import { Producto } from "../modelos/producto.model.js";
+import { Producto } from "../modelos/productos.model.js";
 
 const CAMPOS_PERMITIDOS = [
 	"nombre",
 	"precio",
 	"stock",
-	"categoriaId"
+	"categoriaCodigo"
 ];
 
 // -------------------------
@@ -34,7 +34,7 @@ function validarDatos(datos) {
 		throw new Error("El stock debe ser un entero no negativo");
 	}
 
-	if (typeof datos.categoriaId !== "string" || !datos.categoriaId.trim()) {
+	if (typeof datos.categoriaCodigo !== "string" || !datos.categoriaCodigo.trim()) {
 		throw new Error("La categoría es obligatoria");
 	}
 }
@@ -55,8 +55,8 @@ function validarCampos(datos) {
 	}
 }
 
-async function validarCategoria(categoriaId) {
-	const categoria = await getCategoriaById(categoriaId);
+async function validarCategoria(categoriaCodigo) {
+	const categoria = await getCategoriaById(categoriaCodigo);
 
 	if (!categoria) {
 		throw new Error("La categoría seleccionada no existe");
@@ -90,7 +90,7 @@ async function obtenerProducto(id) {
 // SERVICIO
 // -------------------------
 
-export const productoService = {
+export const productosService = {
 
 	async obtenerTodos() {
 		return await getAllProducts();
@@ -112,7 +112,7 @@ export const productoService = {
 			nombre: datos.nombre.trim()
 		});
 
-		const id = await saveProduct(nuevoProducto);
+		const id = await saveProduct({ ...nuevoProducto });
 
 		return {
 			id,
@@ -128,14 +128,14 @@ export const productoService = {
 		// PUT requiere todos los campos.
 		validarDatos(datos);
 
-		await validarCategoria(datos.categoriaId);
+		await validarCategoria(datos.categoriaCodigo);
 		await validarNombreUnico(datos.nombre, producto.id);
 
 		const actualizado = {
 			nombre: datos.nombre.trim(),
 			precio: datos.precio,
 			stock: datos.stock,
-			categoriaId: datos.categoriaId
+			categoriaCodigo: datos.categoriaCodigo
 		};
 
 		await updateProduct(id, actualizado);
@@ -159,7 +159,7 @@ export const productoService = {
 
 		validarDatos(actualizado);
 
-		await validarCategoria(actualizado.categoriaId);
+		await validarCategoria(actualizado.categoriaCodigo);
 		await validarNombreUnico(actualizado.nombre, producto.id);
 
 		const cambios = {

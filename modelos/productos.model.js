@@ -4,12 +4,12 @@ export class Producto {
 		nombre,
 		precio,
 		stock,
-		categoriaId
+		categoriaCodigo
 	}) {
 		this.id = id;
 		this.nombre = nombre;
 		this.precio = precio;
 		this.stock = stock;
-		this.categoriaId = categoriaId;
+		this.categoriaCodigo = categoriaCodigo;
 	}
 }

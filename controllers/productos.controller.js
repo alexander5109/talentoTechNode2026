@@ -1,10 +1,10 @@
-import { productoService } from "../servicios/producto.service.js";
+import { productosService } from "../servicios/productos.service.js";
 
-export const productoController = {
+export const productosController = {
 
 	async obtenerTodos(req, res) {
 		try {
-			const productos = await productoService.obtenerTodos();
+			const productos = await productosService.obtenerTodos();
 			res.json(productos);
 		} catch (error) {
 			res.status(500).json({ error: error.message });
@@ -13,7 +13,7 @@ export const productoController = {
 
 	async obtenerPorId(req, res) {
 		try {
-			const producto = await productoService.obtenerPorId(req.params.id);
+			const producto = await productosService.obtenerPorId(req.params.id);
 
 			if (!producto) {
 				return res.status(404).json({
@@ -29,7 +29,7 @@ export const productoController = {
 
 	async crear(req, res) {
 		try {
-			const producto = await productoService.crear(req.body);
+			const producto = await productosService.crear(req.body);
 
 			res.status(201).json(producto);
 		} catch (error) {
@@ -39,7 +39,7 @@ export const productoController = {
 
 	async modificarCompleto(req, res) {
 		try {
-			const producto = await productoService.modificarCompleto(
+			const producto = await productosService.modificarCompleto(
 				req.params.id,
 				req.body
 			);
@@ -54,7 +54,7 @@ export const productoController = {
 
 	async modificarParcial(req, res) {
 		try {
-			const producto = await productoService.modificarParcial(
+			const producto = await productosService.modificarParcial(
 				req.params.id,
 				req.body
 			);
@@ -69,7 +69,7 @@ export const productoController = {
 
 	async eliminar(req, res) {
 		try {
-			await productoService.eliminar(req.params.id);
+			await productosService.eliminar(req.params.id);
 
 			res.status(204).send();
 		} catch (error) {

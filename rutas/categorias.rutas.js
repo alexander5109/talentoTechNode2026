@@ -1,14 +1,16 @@
 import express from "express";
-import { categoriaController } from "../controllers/categoria.controller.js";
+import { categoriasController } from "../controllers/categorias.controller.js";
 
 const router = express.Router();
 
-router.get("/", categoriaController.obtenerTodos);
-router.get("/:id", categoriaController.obtenerPorId);
+router.get("/", categoriasController.obtenerTodos);
 
-router.post("/", categoriaController.crear);
+router.get("/codigo/:codigo", categoriasController.obtenerPorCodigo);
+router.get("/:id", categoriasController.obtenerPorId);
 
-router.put("/:id", categoriaController.modificarCompleto);
-router.patch("/:id", categoriaController.modificarParcial);
+router.post("/", categoriasController.crear);
+
+router.put("/:id", categoriasController.modificarCompleto);
+router.patch("/:id", categoriasController.modificarParcial);
 
 export default router;

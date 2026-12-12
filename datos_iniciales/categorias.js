@@ -1,22 +1,22 @@
 export const categorias = [
 	{
-		id: 1,
+		codigo: 0,
 		nombre: "Hamburguesas",
 	},
 	{
-		id: 2,
+		codigo: 1,
 		nombre: "Pizzas"
 	},
 	{
-		id: 3,
+		codigo: 2,
 		nombre: "Acompañamientos"
 	},
 	{
-		id: 4,
+		codigo: 3,
 		nombre: "Bebidas"
 	},
 	{
-		id: 5,
+		codigo: 4,
 		nombre: "Postres"
 	}
 ];

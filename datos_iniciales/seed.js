@@ -1,7 +1,7 @@
 import { productos } from "./productos.js";
 import { categorias } from "./categorias.js";
-import { seedProducts } from "../repositorio/productos.repositorio.js";
-import { seedCategorias } from "../repositorio/categorias.repositorio.js";
+import { seedProducts } from "../repositorios/productos.repositorio.js";
+import { seedCategorias } from "../repositorios/categorias.repositorio.js";
 
 try {
 	const resultados = await seedProducts(productos);
