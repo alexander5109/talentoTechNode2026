@@ -12,6 +12,19 @@ Además, se contempla una futura capa de autenticación para restringir el acces
 
 ---
 
+Ejemplo de usuario para pruebas de update y delete:
+user: admin123@negocio.com
+pass: productos123!
+
+
+
+
+
+
+
+
+---
+
 ## Tecnologías utilizadas
 
 - **Node.js:** entorno de ejecución.

@@ -2,7 +2,8 @@ import express from "express";
 
 const router = express.Router();
 
-router.post("/login", async (req, res) => {
+
+async function login(req, res) {
 	try {
 		const { email, password } = req.body;
 		if (!email || !password) {
@@ -49,6 +50,8 @@ router.post("/login", async (req, res) => {
 			error: "Error interno de autenticación"
 		});
 	}
-});
+}
+
+router.post("/login", login);
 
 export default router;

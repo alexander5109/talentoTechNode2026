@@ -1,0 +1,109 @@
+@baseUrl = http://localhost:3000
+#id para producto hamburguesa clásica:
+@productoId = RwNxrGu7WJdga31U7Z5k
+
+#id para categoria hamburguesas:
+@categoriaId = vx0SQeZXIhvfnWMOFvgy 
+@categoriaCodigo = 0
+
+#usuario admin para pruebas crud
+@TEST_EMAIL=admin123@negocio.com
+@TEST_PASSWORD=productos123!
+
+### Inicio
+GET {{baseUrl}}/
+
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+{
+  "email": {{TEST_EMAIL}},
+  "password": {{TEST_PASSWORD}}
+}
+
+@token = {{login.response.body.$.accessToken}}
+
+### Obtener todos los productos
+GET {{baseUrl}}/api/productos
+
+### Obtener un producto por ID
+GET {{baseUrl}}/api/productos/{{productoId}}
+
+### Crear producto
+POST {{baseUrl}}/api/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Producto de prueba",
+  "precio": 1500,
+  "stock": 10,
+  "categoriaCodigo": 0
+}
+
+### Reemplazar producto
+PUT {{baseUrl}}/api/productos/{{productoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Producto reemplazado",
+  "precio": 2000,
+  "stock": 5,
+  "categoriaCodigo": 0
+}
+
+### Modificar parcialmente producto
+PATCH {{baseUrl}}/api/productos/{{productoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "stock": 12
+}
+
+### Eliminar producto
+DELETE {{baseUrl}}/api/productos/{{productoId}}
+Authorization: Bearer {{token}}
+
+### Obtener todas las categorías
+GET {{baseUrl}}/api/categorias
+
+### Obtener categoría por código
+GET {{baseUrl}}/api/categorias/codigo/{{categoriaCodigo}}
+
+### Obtener categoría por ID
+GET {{baseUrl}}/api/categorias/{{categoriaId}}
+
+### Crear categoría
+POST {{baseUrl}}/api/categorias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "codigo": 99,
+  "nombre": "Categoría de prueba"
+}
+
+### Reemplazar categoría
+PUT {{baseUrl}}/api/categorias/{{categoriaId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "codigo": 99,
+  "nombre": "Categoría modificada"
+}
+
+### Modificar parcialmente categoría
+PATCH {{baseUrl}}/api/categorias/{{categoriaId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Categoría modificada parcialmente"
+}
+
+### Eliminar categoría
+DELETE {{baseUrl}}/api/categorias/{{categoriaId}}
+Authorization: Bearer {{token}}
