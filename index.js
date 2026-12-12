@@ -3,6 +3,7 @@ import cors from "cors";
 import bodyParser from "body-parser";
 import productosRouter from "./rutas/productos.rutas.js";
 import categoriasRouter from "./rutas/categorias.rutas.js";
+import authRouter from './rutas/auth.rutas.js';
 
 const PORT = 3000;
 const app = express();
@@ -20,6 +21,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/productos", productosRouter);
 app.use("/api/categorias", categoriasRouter);
+app.use('/auth', authRouter);
+
 
 app.use((req, res, next) => {
 	res.status(404).send("Recurso no encontrado o ruta inválida");
