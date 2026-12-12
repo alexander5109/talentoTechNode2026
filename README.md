@@ -1,6 +1,13 @@
-# API REST — Gestión de productos
+# API REST — Gestión de productos y categorías
 
 Proyecto correspondiente al **Proyecto Final Obligatorio del curso de Node.js de Talento Tech**.
+
+## Acceso a la API
+
+- **Despliegue:** https://talentotechnode2026.vercel.app
+- **Ejecución local:** http://localhost:3000
+
+Para probar el despliegue, puede utilizarse Postman o REST Client indicando la URL completa. Para ejecutar el proyecto localmente, consulte la sección [Configuración e instalación](#configuración-e-instalación).
 
 ## Descripción
 
@@ -214,15 +221,103 @@ Por este motivo, los métodos de los repositorios y servicios devuelven promesas
 |---|---|---|
 | POST | `/auth/login` | Validar credenciales y generar el token Bearer |
 
-Las operaciones de creación, actualización y eliminación de productos y categorías requieren el encabezado:
+La autenticación utiliza un JWT propio firmado con `JWT_SECRET_KEY`.
+
+- Todas las rutas `GET` son públicas y no requieren autenticación.
+- Las rutas protegidas son `POST`, `PUT`, `PATCH` y `DELETE` de productos y categorías.
+- Las solicitudes protegidas deben incluir:
 
 ```http
-Authorization: Bearer <token>
+Authorization: Bearer <accessToken>
 ```
 
-Las operaciones GET continúan públicas.
+Por el momento existe un solo usuario de prueba autorizado. El correo y la contraseña de ese usuario serán compartidos por el campus en el espacio de entrega de este proyecto y no se publican aquí.
 
-El login valida las credenciales configuradas en `TEST_EMAIL` y `TEST_PASSWORD`, genera un JWT firmado con `JWT_SECRET_KEY` y devuelve el token como `accessToken`. Las solicitudes protegidas reciben ese mismo JWT mediante el encabezado `Authorization: Bearer <token>`.
+El login recibe las credenciales en el cuerpo de la solicitud, las valida mediante Firebase Authentication y devuelve un JWT local como `accessToken`:
+
+```json
+{
+  "tokenType": "Bearer",
+  "accessToken": "<jwt>",
+  "expiresIn": 7200,
+  "user": {
+    "id": "<firebase_uid>",
+    "email": "<email>"
+  }
+}
+```
+
+Las variables `TEST_EMAIL` y `TEST_PASSWORD` se utilizan únicamente para facilitar las pruebas locales desde `api-tests.http`.
+
+---
+
+## Estructura de los recursos
+
+### Producto
+
+Un documento almacenado en Firestore contiene los siguientes datos:
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | string | Sí, generado por Firestore | Identificador único del documento en las respuestas |
+| `nombre` | string | Sí | Nombre único del producto |
+| `precio` | number | Sí | Precio mayor a cero |
+| `stock` | number entero | Sí | Cantidad disponible, mayor o igual a cero |
+| `categoriaCodigo` | number entero | Sí | Código de una categoría existente |
+
+Ejemplo de creación o reemplazo:
+
+```json
+{
+  "nombre": "Hamburguesa Clásica",
+  "precio": 6500,
+  "stock": 20,
+  "categoriaCodigo": 0
+}
+```
+
+Ejemplo de respuesta:
+
+```json
+{
+  "id": "Xk82jF...",
+  "nombre": "Hamburguesa Clásica",
+  "precio": 6500,
+  "stock": 20,
+  "categoriaCodigo": 0
+}
+```
+
+El cliente no puede crear ni modificar el campo `id`.
+
+### Categoría
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | string | Sí, generado por Firestore | Identificador único del documento en las respuestas |
+| `codigo` | number entero | Sí | Código único mayor o igual a cero |
+| `nombre` | string | Sí | Nombre único de la categoría |
+
+Ejemplo de creación o reemplazo:
+
+```json
+{
+  "codigo": 0,
+  "nombre": "Hamburguesas"
+}
+```
+
+Ejemplo de respuesta:
+
+```json
+{
+  "id": "vx0SQeZXIhvfnWMOFvgy",
+  "codigo": 0,
+  "nombre": "Hamburguesas"
+}
+```
+
+El campo `id` es administrado por Firestore. El campo `codigo` identifica a una categoría dentro de los productos.
 
 ---
 
@@ -286,21 +381,36 @@ Estos seeds no forman parte de los endpoints públicos y ejecutar el script vari
 
 ## Configuración e instalación
 
-### 1. Clonar el repositorio
+### Ejecución local
+
+#### 1. Clonar el repositorio
 
 ```bash
 git clone <URL_DEL_REPOSITORIO>
+cd <NOMBRE_DEL_PROYECTO>
 ```
 
-### 2. Instalar dependencias
+#### 2. Instalar dependencias
 
 ```bash
 npm install
 ```
 
-### 3. Configurar variables de entorno
+#### 3. Crear el archivo de variables de entorno
 
-Crear un archivo `.env` en la raíz del proyecto. No subir este archivo al repositorio.
+Copiar `.env.example` como `.env`:
+
+```bash
+Copy-Item .env.example .env
+```
+
+En Linux o macOS:
+
+```bash
+cp .env.example .env
+```
+
+Completar los valores en `.env`. No subir este archivo al repositorio:
 
 ```dotenv
 FIREBASE_API_KEY=
@@ -315,16 +425,47 @@ TEST_PASSWORD=
 ```
 
 - Las variables `FIREBASE_*` conectan la aplicación con Firebase y Firestore.
-- `JWT_SECRET_KEY` se utiliza por el middleware de autenticación.
-- `TEST_EMAIL` y `TEST_PASSWORD` permiten resolver credenciales desde `api-tests.http` sin escribirlas en el archivo versionado.
+- `JWT_SECRET_KEY` firma y verifica los JWT propios de la API.
+- `TEST_EMAIL` y `TEST_PASSWORD` permiten cargar las credenciales compartidas en `api-tests.http`.
 
-### 4. Iniciar el servidor
+#### 4. Iniciar el servidor local
 
 ```bash
 npm run start
 ```
 
-La API queda disponible en el puerto configurado en la aplicación.
+La API estará disponible en:
+
+```text
+http://localhost:3000
+```
+
+#### 5. Probar con REST Client
+
+En `api-tests.http`, `@baseUrl` debe apuntar a:
+
+```http
+@baseUrl = http://localhost:3000
+```
+
+Primero ejecute la solicitud de login y después las solicitudes protegidas.
+
+### Uso directo del despliegue
+
+También puede utilizarse la API desplegada sin ejecutar el proyecto localmente:
+
+```text
+https://talentotechnode2026.vercel.app
+```
+
+Para Postman o REST Client, reemplace `http://localhost:3000` por esa URL. Por ejemplo:
+
+```text
+GET https://talentotechnode2026.vercel.app/api/productos
+POST https://talentotechnode2026.vercel.app/auth/login
+```
+
+El despliegue utiliza las mismas reglas de autenticación y las mismas rutas que la ejecución local.
 
 ---
 
