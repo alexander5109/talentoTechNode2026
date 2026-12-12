@@ -1,4 +1,4 @@
-import { categorias } from "../data/categorias.js";
+import { categorias } from "../datos_iniciales/categorias.js";
 import { Categoria } from "../modelos/categoria.model.js";
 
 function validarDatos(datos) {

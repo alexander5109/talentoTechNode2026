@@ -45,3 +45,23 @@ export async function updateProduct(id, product) {
 export async function deleteProduct(id) {
 	await deleteDoc(doc(productsCollection, id));
 }
+
+export async function seedProducts(productos) {
+	const resultados = [];
+
+	for (const producto of productos) {
+		const { id, ...datosProducto } = producto;
+
+		const documentRef = await addDoc(
+			productsCollection,
+			datosProducto
+		);
+
+		resultados.push({
+			id: documentRef.id,
+			...datosProducto
+		});
+	}
+
+	return resultados;
+}
